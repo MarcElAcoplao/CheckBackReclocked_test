@@ -3,7 +3,10 @@ function addBig(a, b, c, d) { // [a, b] is the initial number and [c, d] is the 
     let finalExponent = 0
     let finalNumber = [0, 0]
     let expoDifference = b - d
-    if (expoDifference >= 10) {} //If you tried adding e5 to e15, it will do nothing
+    if (expoDifference >= 10) {
+        finalMantissa = a
+        finalExponent = b
+    } //If you tried adding e5 to e15, it will do nothing
     else if (expoDifference <= -10) { //If you tried adding e15 to e5, it would be replaced
         finalMantissa = c
         finalExponent = d
