@@ -1,13 +1,12 @@
-function addBig(a, b, c, d) { // [a, b] is the initial number and [c, d] is the added number
+function addBig(a, b, c, d) { //[a, b] is the initial number and [c, d] is the added number
     let finalMantissa = 0
     let finalExponent = 0
-    let finalNumber = [0, 0]
     let expoDifference = b - d
-    if (expoDifference >= 10) {
+    if (expoDifference >= 15) { //example: 1e20 + 1e5 = 1e20
         finalMantissa = a
         finalExponent = b
-    } //If you tried adding e5 to e15, it will do nothing
-    else if (expoDifference <= -10) { //If you tried adding e15 to e5, it would be replaced
+    } 
+    else if (expoDifference <= -15) { //example: 1e5 + 1e20 = 1e20
         finalMantissa = c
         finalExponent = d
     }
@@ -15,24 +14,41 @@ function addBig(a, b, c, d) { // [a, b] is the initial number and [c, d] is the 
         finalMantissa = a + c/(10**expoDifference)
         finalExponent = b
     }
-    if (finalMantissa >= 10) {
-        let offsetExponent = Math.floor(Math.log10(finalMantissa)) 
-        finalExponent += offsetExponent
-        finalMantissa /= 10 ** offsetExponent
+    let finalNumber = adjustMantissa(finalMantissa, finalExponent)
+    return finalNumber
+}
+
+function substractBig(a, b, c, d) { //[a, b] is the initial number and [c, d] is the substracted number
+    let finalMantissa = 0
+    let finalExponent = 0
+    let expoDifference = b - d
+    if (expoDifference >= 15) { //example: 1e20 - 1e5 = 1e20
+        finalMantissa = a
+        finalExponent = b
     }
-    finalNumber = [finalMantissa, finalExponent]
+    else if (expoDifference <= -15) { //example: 1e5 - 1e20 = -1e20
+        finalMantissa = -c
+        finalExponent = d
+    }
+    else {
+        finalMantissa = a - c/(10**expoDifference)
+        finalExponent = b
+    }
+    let finalNumber = adjustMantissa(finalMantissa, finalExponent)
     return finalNumber
 }
 
 function multiplyBig(a, b, c, d) { //[a, b] is the initial number and [c, d] is the multiplied number
     let finalMantissa = a * c
     let finalExponent = b + d
-    if (finalMantissa >= 10) {
-        let offsetExponent = Math.floor(Math.log10(finalMantissa))
-        finalExponent += offsetExponent
-        finalMantissa /= 10 ** offsetExponent
-    }
-    let finalNumber = [finalMantissa, finalExponent]
+    let finalNumber = adjustMantissa(finalMantissa, finalExponent)
+    return finalNumber
+}
+
+function divideBig(a, b, c, d) { //[a, b] is the initial number and [c, d] is the divided number
+    let finalMantissa = a / c
+    let finalExponent = b - d
+    let finalNumber = adjustMantissa(finalMantissa, finalExponent)
     return finalNumber
 }
 
@@ -57,4 +73,29 @@ function compareBig(a, b, c, d) { //Checks if a number [a, b] is bigger than [c,
     if (b > d) {return true} //exponent b is bigger than exponent d, like 1e10 > 1e8
     else if (a > c && b == d) {return true} //in case of same exponent, a is bigger than c, so like 2e10 > 1.5e10
     else return false //it's false
+}
+
+function adjustMantissa(a, b) { //Makes sure the mantissa is between 1 and 10, adjust the expo accordingly
+    let mantissa = a
+    let absoluteMantissa = Math.abs(a)
+    let exponent = b
+    if (absoluteMantissa >= 1 && absoluteMantissa < 10) {} //If the mantissa is between 1 and 10, no need to fix anything
+    else {
+        let offsetExponent = Math.floor(Math.log10(absoluteMantissa))
+        exponent += offsetExponent
+        mantissa /= 10**offsetExponent
+    }
+    let finalNumber = [mantissa, exponent]
+    return finalNumber
+}
+
+function convertToBig(a) { //Converts a number a = 1.2e21 to format [1.2, 21]
+    let exponent = Math.floor(Math.log10(Math.abs(a)))
+    let mantissa = a/(10**exponent)
+    return [mantissa, exponent]
+}
+
+function convertToNormal(a, b) { //Converts a number [a, b] to normal format
+    if (b < 308) {return (a * 10**b)}
+    else return "Error: Number too big to be converted back"
 }
